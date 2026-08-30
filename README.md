@@ -1,34 +1,32 @@
 # Sunstar Enterprise Website
 
-## Production-Ready Website
+Production-ready website for Sunstar Enterprise - IT, Electronics & GeM Solutions.
 
-Modern, accessible, and SEO-optimized website for Sunstar Enterprise.
-
-### Features
+## Features
 - ✅ Responsive design (mobile, tablet, desktop)
 - ✅ WCAG 2.1 accessibility compliant
 - ✅ SEO optimized with Schema.org markup
-- ✅ Working contact form (Formspree integration)
+- ✅ Working contact form
 - ✅ Mobile navigation menu
 - ✅ Open Graph tags for social sharing
 
-### Deployment
+## Deployment
 
-**Firebase Hosting** (Recommended)
-1. Install Firebase CLI: `npm install -g firebase-tools`
-2. Login: `firebase login`
-3. Initialize: `firebase init`
-4. Deploy: `firebase deploy`
+This site is deployed via GitHub Pages at:
+**https://SSIT001.github.io/sunstar-enterprise/**
 
-**Custom Domain Setup**
-- Go to Firebase Console → Hosting → Add custom domain
-- Add `sunstarentp.in` domain
-- Configure DNS records as shown
+### To Use Custom Domain (sunstarit.in)
 
-### Form Setup
-Replace `YOUR_FORM_ID` in index.html with your Formspree form ID from [formspree.io](https://formspree.io)
+1. Add DNS A Records at your registrar:
+   - 185.199.108.153
+   - 185.199.109.153
+   - 185.199.110.153
+   - 185.199.111.153
 
-### Contact
-- Phone: +91 9352484045
-- Email: thesunstarentp@gmail.com
-- WhatsApp: https://wa.me/919352484045
+2. GitHub Pages will auto-detect and deploy
+
+## Contact
+
+- **Phone:** +91 9352484045
+- **Email:** thesunstarentp@gmail.com
+- **WhatsApp:** https://wa.me/919352484045
