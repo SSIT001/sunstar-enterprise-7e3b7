@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Product Admin | Sunstar Enterprise</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+:root{--navy:#0b1730;--blue:#1f5eff;--gold:#f3b63f;--light:#f5f7fb;--text:#172033;--muted:#687386;--white:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Inter,Arial,sans-serif;color:var(--text);background:var(--light);line-height:1.6}
+a{color:var(--blue)}
+.container{width:min(760px,92%);margin:40px auto}
+header{background:var(--navy);color:white;padding:18px 0}
+header .container{margin:0 auto;display:flex;justify-content:space-between;align-items:center}
+h1{font-size:22px}
+h2{font-size:18px;margin-bottom:14px}
+.card{background:white;border:1px solid #e4e8f0;border-radius:14px;padding:24px;margin-bottom:24px}
+.form-group{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
+label{font-weight:600;font-size:13px}
+input,select,textarea{padding:10px;border:1px solid #d0d6e4;border-radius:8px;font-family:inherit;font-size:14px}
+textarea{min-height:80px;resize:vertical}
+button{padding:10px 16px;border:none;border-radius:8px;font-weight:700;cursor:pointer;background:var(--blue);color:white}
+button.secondary{background:#e4e8f0;color:var(--text)}
+button.danger{background:#e0413f;color:white}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+.msg{font-size:14px;margin-top:10px}
+.msg.error{color:#c0362c}
+.msg.success{color:#1c8a4c}
+ul.product-list{list-style:none;display:flex;flex-direction:column;gap:12px}
+.product-item{display:flex;justify-content:space-between;align-items:center;gap:12px;border:1px solid #e4e8f0;border-radius:10px;padding:14px}
+.product-item .meta strong{display:block}
+.product-item .meta span{font-size:13px;color:var(--muted)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+<div class="container">
+<h1>Sunstar Enterprise — Product Admin</h1>
+<button id="logoutBtn" class="secondary hidden">Log out</button>
+</div>
+</header>
+
+<main class="container">
+
+<section id="loginSection" class="card">
+<h2>Admin login</h2>
+<p style="color:var(--muted);font-size:14px;margin-bottom:14px">Sign in with your Netlify Identity account to manage products. New here? Ask the site owner to invite you from the Netlify dashboard (Project configuration → Identity).</p>
+<form id="loginForm">
+<div class="form-group">
+<label for="email">Email</label>
+<input type="email" id="email" required>
+</div>
+<div class="form-group">
+<label for="password">Password</label>
+<input type="password" id="password" required>
+</div>
+<button type="submit">Log in</button>
+</form>
+<p id="loginMsg" class="msg"></p>
+</section>
+
+<section id="manageSection" class="hidden">
+<div class="card">
+<h2>Add a product</h2>
+<form id="productForm">
+<div class="form-group">
+<label for="name">Product name *</label>
+<input type="text" id="name" required>
+</div>
+<div class="form-group">
+<label for="category">Category *</label>
+<select id="category" required>
+<option value="IT">IT</option>
+<option value="Electronics">Electronics</option>
+<option value="Surveillance">Surveillance</option>
+</select>
+</div>
+<div class="form-group">
+<label for="description">Description</label>
+<textarea id="description"></textarea>
+</div>
+<div class="form-group">
+<label for="price">Price (INR, optional — leave blank for "Contact for quote")</label>
+<input type="number" id="price" min="0" step="0.01">
+</div>
+<div class="form-group">
+<label for="imageUrl">Image URL (optional)</label>
+<input type="url" id="imageUrl" placeholder="https://...">
+</div>
+<button type="submit">Add product</button>
+</form>
+<p id="formMsg" class="msg"></p>
+</div>
+
+<div class="card">
+<h2>Current products</h2>
+<ul class="product-list" id="productList"></ul>
+</div>
+</section>
+
+</main>
+
+<script type="module">
+import { login, getUser, logout } from 'https://esm.sh/@netlify/identity@2.0.0';
+
+const loginSection = document.getElementById('loginSection');
+const manageSection = document.getElementById('manageSection');
+const logoutBtn = document.getElementById('logoutBtn');
+const loginForm = document.getElementById('loginForm');
+const loginMsg = document.getElementById('loginMsg');
+const productForm = document.getElementById('productForm');
+const formMsg = document.getElementById('formMsg');
+const productList = document.getElementById('productList');
+
+function showLoggedIn() {
+  loginSection.classList.add('hidden');
+  manageSection.classList.remove('hidden');
+  logoutBtn.classList.remove('hidden');
+  loadProducts();
+}
+
+function showLoggedOut() {
+  loginSection.classList.remove('hidden');
+  manageSection.classList.add('hidden');
+  logoutBtn.classList.add('hidden');
+}
+
+async function init() {
+  const user = await getUser();
+  if (user) showLoggedIn();
+  else showLoggedOut();
+}
+
+loginForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  loginMsg.textContent = '';
+  loginMsg.className = 'msg';
+  const email = document.getElementById('email').value;
+  const password = document.getElementById('password').value;
+  try {
+    await login(email, password);
+    showLoggedIn();
+  } catch (err) {
+    loginMsg.textContent = err.message || 'Login failed.';
+    loginMsg.className = 'msg error';
+  }
+});
+
+logoutBtn.addEventListener('click', async () => {
+  await logout();
+  showLoggedOut();
+});
+
+async function loadProducts() {
+  productList.innerHTML = '<li>Loading…</li>';
+  const res = await fetch('/api/products');
+  const items = await res.json();
+  if (!items.length) {
+    productList.innerHTML = '<li>No products yet.</li>';
+    return;
+  }
+  productList.innerHTML = '';
+  items.forEach((p) => {
+    const li = document.createElement('li');
+    li.className = 'product-item';
+    const priceLabel = p.price ? `₹${Number(p.price).toLocaleString('en-IN')}` : 'Contact for quote';
+    li.innerHTML = `
+      <div class="meta">
+        <strong>${escapeHtml(p.name)} <span style="font-weight:400;color:var(--muted)">(${escapeHtml(p.category)})</span></strong>
+        <span>${escapeHtml(p.description || '')}</span>
+        <span>${priceLabel}</span>
+      </div>
+    `;
+    const delBtn = document.createElement('button');
+    delBtn.className = 'danger';
+    delBtn.textContent = 'Delete';
+    delBtn.addEventListener('click', () => deleteProduct(p.id));
+    li.appendChild(delBtn);
+    productList.appendChild(li);
+  });
+}
+
+function escapeHtml(str) {
+  return String(str).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+}
+
+async function deleteProduct(id) {
+  if (!confirm('Delete this product?')) return;
+  const res = await fetch(`/api/products/${id}`, { method: 'DELETE' });
+  if (res.ok) loadProducts();
+  else alert('Failed to delete product.');
+}
+
+productForm.addEventListener('submit', async (e) => {
+  e.preventDefault();
+  formMsg.textContent = '';
+  formMsg.className = 'msg';
+  const payload = {
+    name: document.getElementById('name').value,
+    category: document.getElementById('category').value,
+    description: document.getElementById('description').value,
+    price: document.getElementById('price').value,
+    imageUrl: document.getElementById('imageUrl').value,
+  };
+  const res = await fetch('/api/products', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  if (res.ok) {
+    productForm.reset();
+    formMsg.textContent = 'Product added.';
+    formMsg.className = 'msg success';
+    loadProducts();
+  } else {
+    formMsg.textContent = 'Could not add product.';
+    formMsg.className = 'msg error';
+  }
+});
+
+init();
+</script>
+</body>
+</html>
